@@ -42,7 +42,8 @@ jobs:
       matrix:
         include:
         - {os: ubuntu-24.04-arm, arch: aarch64}
-        - {os: ubuntu-latest, arch: i686}
+        # i686 containers cannot resolve DNS on the Ubuntu 26 ubuntu-latest image
+        - {os: ubuntu-24.04, arch: i686}
         - {os: ubuntu-latest, arch: x86_64}
         - {os: macos-26, arch: x86_64}
         - {os: macos-26, arch: arm64}
