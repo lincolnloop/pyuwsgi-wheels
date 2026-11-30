@@ -80,7 +80,7 @@ jobs:
           # Docker 29.4.2's seccomp profile blocks socketcall(2), which 32-bit glibc
           # uses for all networking, so DNS fails in i686 containers.
           # https://github.com/actions/runner-images/issues/14790
-          CIBW_CONTAINER_ENGINE: ${{ matrix.arch == 'i686' && 'docker; create_args: --security-opt seccomp=unconfined' || 'docker' }}
+          CIBW_CONTAINER_ENGINE: "${{ matrix.arch == 'i686' && 'docker; create_args: --security-opt seccomp=unconfined' || 'docker' }}"
           CIBW_SKIP: cp31?t-*
           CIBW_ENVIRONMENT: UWSGI_PROFILE=pyuwsginossl
           CIBW_ENVIRONMENT_MACOS: UWSGI_PROFILE=pyuwsginossl ARCHFLAGS="${{ matrix.arch == 'x86_64' && '-arch x86_64' || '-arch arm64' }}" APPEND_CFLAGS="${{ matrix.arch == 'x86_64' && '-arch x86_64' || '-arch arm64' }}" LDFLAGS="${{ matrix.arch == 'x86_64' && '-arch x86_64' || '-arch arm64' }}"
