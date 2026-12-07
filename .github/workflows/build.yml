@@ -14,7 +14,7 @@ jobs:
     outputs:
       sdist_name: ${{ steps.build_sdist.outputs.sdist_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
 
@@ -24,12 +24,12 @@ jobs:
           make sdist
           echo "sdist_name=pyuwsgi-$(bin/package-version)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-sdist
           path: dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pre_build
           path: pre_build.sh
@@ -41,21 +41,22 @@ jobs:
     strategy:
       matrix:
         include:
-        #- {os: ubuntu-latest, arch: aarch64}
-        #- {os: ubuntu-latest, arch: i686}
+        #- {os: ubuntu-24.04-arm, arch: aarch64}
+        # i686 containers cannot resolve DNS on the Ubuntu 26 ubuntu-latest image
+        #- {os: ubuntu-24.04, arch: i686}
         - {os: ubuntu-latest, arch: x86_64}
-        - {os: macos-13, arch: x86_64}
-        - {os: macos-14, arch: arm64}
+        - {os: macos-26, arch: x86_64}
+        - {os: macos-26, arch: arm64}
       fail-fast: false
 
     steps:
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dist-sdist
           path: dist
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: pre_build
           path: .
@@ -66,14 +67,8 @@ jobs:
           rm -rf dist
           chmod +x pre_build.sh
 
-      - name: Set up QEMU
-        if: matrix.arch == 'aarch64'
-        uses: docker/setup-qemu-action@v1
-        with:
-          platforms: all
-
       - name: avoid homebrew pcre2
-        if: matrix.os == 'macos-14'
+        if: matrix.os == 'macos-26'
         run: brew unlink pcre2
 
       - name: install deps from homebrew for x86_64
@@ -105,16 +100,18 @@ jobs:
         #pyuwsgi-2.0.23.post0-cp312-cp312-macosx_11_0_arm64.whl
 
       - name: Build wheels
-        uses: pypa/cibuildwheel@v2.20.0
+        uses: pypa/cibuildwheel@v4.3.5
         with:
           output-dir: dist
           package-dir: ./${{ needs.build_sdist.outputs.sdist_name }}
         env:
           CIBW_BUILD: cp312-*
           CIBW_ARCHS: ${{ matrix.arch }}
-          CIBW_SKIP: cp36-* cp38-macosx_arm64 pp* cp312-musllinux*
+          CIBW_SKIP: cp31?t-* cp36-* cp38-macosx_arm64 pp* cp312-musllinux*
           CIBW_ENVIRONMENT: UWSGI_PROFILE=pikesquares
-          CIBW_ENVIRONMENT_MACOS: LDFLAGS="-L/opt/homebrew/opt/openssl@1.3/lib" CPPFLAGS="-I/opt/homebrew/opt/openssl@1.3/include" PKG_CONFIG_PATH="/opt/homebrew/opt/openssl@1.3/lib/pkgconfig"
+          CIBW_ENVIRONMENT_MACOS: UWSGI_PROFILE=pikesquares LDFLAGS="-L/opt/homebrew/opt/openssl@1.3/lib" CPPFLAGS="-I/opt/homebrew/opt/openssl@1.3/include" PKG_CONFIG_PATH="/opt/homebrew/opt/openssl@1.3/lib/pkgconfig"
+          CIBW_ENVIRONMENT: UWSGI_PROFILE=pyuwsginossl
+          #CIBW_ENVIRONMENT_MACOS: UWSGI_PROFILE=pyuwsginossl ARCHFLAGS="${{ matrix.arch == 'x86_64' && '-arch x86_64' || '-arch arm64' }}" APPEND_CFLAGS="${{ matrix.arch == 'x86_64' && '-arch x86_64' || '-arch arm64' }}" LDFLAGS="${{ matrix.arch == 'x86_64' && '-arch x86_64' || '-arch arm64' }}"
           CIBW_TEST_COMMAND: "pyuwsgi --help"
           CIBW_BEFORE_BUILD_MACOS: "find . -name '*.o' -delete && IS_MACOS=1 ./pre_build.sh"
           CIBW_BEFORE_BUILD_LINUX: "find . -name '*.o' -delete && ./pre_build.sh && (yum install -y zlib-devel openssl-devel zeromq-devel libsqlite3x-devel.x86_64 || apk add zlib-dev openssl-dev zeromq-dev sqlite-dev)"
@@ -123,7 +120,7 @@ jobs:
                   delocate-listdeps --depending {wheel} && \
                   delocate-wheel --require-archs {delocate_archs} -w {dest_dir} -vv {wheel}"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.os }}-${{ matrix.arch }}
           path: dist
@@ -132,7 +129,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [build_wheels]
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: dist-*
           path: dist
@@ -152,7 +149,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: dist-*
           path: dist

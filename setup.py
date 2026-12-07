@@ -12,9 +12,8 @@ import errno
 import shlex
 import uwsgiconfig
 
-from setuptools import setup
+from setuptools import Extension, setup
 from setuptools.command.build_ext import build_ext
-from distutils.core import Extension
 
 
 class uWSGIBuildExt(build_ext):
@@ -127,8 +126,8 @@ to be imported as a Python module and distributed using the
 include the following common libraries used by uWSGI:
 
 * [zlib](https://zlib.net/)
-* [pcre](https://www.pcre.org/)
-* [jansson](http://www.digip.org/jansson/)
+* [pcre2](https://www.pcre.org/)
+* [jansson](https://github.com/akheron/jansson)
 
 SSL is intentionally excluded for security reasons. If you need SSL support, you can
 force a wheel to be built locally with the `pip` flag `--no-binary=pyuwsgi`.
@@ -155,9 +154,9 @@ on GitHub.
 
 `pyuwsgi` is sponsored by [Lincoln Loop](https://lincolnloop.com).
 
-[![Unbit](https://cldup.com/TTNag1Zlcw.png)](http://unbit.com/)
+[![Unbit](https://cldup.com/TTNag1Zlcw.png)](https://unbit.com/)
 
-`uwsgi` is the creation of [Unbit](http://unbit.com/).
+`uwsgi` is the creation of [Unbit](https://unbit.com/).
 
 """
 
@@ -169,6 +168,13 @@ setup(
     author_email='info@unbit.it',
     description='The uWSGI server',
     url='https://uwsgi-docs.readthedocs.io/en/latest/',
+    project_urls={
+        'Documentation': 'https://uwsgi-docs.readthedocs.io/en/latest/',
+        'Source': 'https://github.com/lincolnloop/pyuwsgi-wheels',
+        'Issues': 'https://github.com/lincolnloop/pyuwsgi-wheels/issues',
+        'Upstream': 'https://github.com/unbit/uwsgi',
+        },
+    python_requires='>=3.9',
     long_description=LONG_DESCRIPTION,
     long_description_content_type="text/markdown",
     cmdclass={
@@ -191,6 +197,15 @@ setup(
         "Operating System :: POSIX",
         "Programming Language :: Python",
         "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3 :: Only",
+        "Programming Language :: Python :: 3.9",
+        "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
+        "Programming Language :: Python :: 3.15",
+        "Programming Language :: Python :: Implementation :: CPython",
         "Topic :: Internet :: WWW/HTTP",
         "Topic :: Internet :: WWW/HTTP :: WSGI",
         "Topic :: Internet :: WWW/HTTP :: WSGI :: Server",
